@@ -9,9 +9,10 @@ import Hakyll
 import System.FilePath (takeFileName)
 import Text.Pandoc (
     Extension (Ext_fenced_code_attributes, Ext_footnotes, Ext_gfm_auto_identifiers, Ext_implicit_header_references, Ext_smart),
+    HighlightMethod (..),
     Extensions,
     ReaderOptions,
-    WriterOptions (writerHighlightStyle),
+    WriterOptions (writerHighlightMethod),
     extensionsFromList,
     githubMarkdownExtensions,
     readerExtensions,
@@ -230,7 +231,7 @@ pandocWriterOpts :: WriterOptions
 pandocWriterOpts =
     defaultHakyllWriterOptions
         { writerExtensions = pandocExtensionsCustom
-        , writerHighlightStyle = Just pandocHighlightStyle
+        , writerHighlightMethod = Skylighting pandocHighlightStyle
         }
 
 pandocHighlightStyle :: Style
