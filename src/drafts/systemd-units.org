@@ -1,0 +1,107 @@
+---
+title: autodidactic systemd units
+description: I never learned systemd units, I wrote this for myself
+tags: systedm, nixos
+---
+#+AUTHOR: Shae Erisson
+#+DATE: 2026-08-22
+* There we were
+In 1999 I learned how to configure startup configuration for unix flavored operating systems.
+
+My friend Brian once said:
+#+begin_quote
+Whenever anyone espouses "Orthodox C++" they really just mean "C++ at the time that I graduated college."
+#+end_quote
+
+For good reasons, it's changed to [[https://en.wikipedia.org/wiki/Systemd][systemd]]. I don't know to use
+systemd, so this post is a tutorial I wrote for myself.
+* What do you need to do?
+I get paid to work on [[https://en.wikipedia.org/wiki/Magic_Wormhole][magic]] [[https://magic-wormhole.readthedocs.io/en/latest/welcome.html][wormhole]].
+
+I want to automatically update a magic wormhole [[https://magic-wormhole.readthedocs.io/en/latest/server-protocol.html][mailbox server]] on our
+Linux testing server, whenever our software tests pass.
+
+How do I do that with systemd? Let's find out!
+
+We'll need to collect a few tools along the way.
+* How do I look at existing systemd configuration(s)?
+As far as I know, configuration for a single piece of software is called a "unit".
+
+I know I can list some (all?) units with ~systemctl list-units~.
+
+I also know that my emacs editor starts up when my computer starts up, and that uses systemd.
+
+When I run the command above, I don't see anything about emacs, why is that?
+
+In the systemd world, there are units for "the entire system" as well as "just this user".
+
+When I run ~systemctl list-units --user~ I am able to see several mentions of emacs!
+
+Now that I can find the names of some configurations, how do I look inside one?
+
+I asked my friends for advice, and Tebriel told me about this command: ~systemctl --user cat emacs.service~.
+
+Here's what I got, with much of the ~PATH~ value removed for clarity.
+#+begin_src conf
+  [Unit]
+  After=graphical-session.target
+  Description=Emacs: the extensible, self-documenting text editor
+
+  [Service]
+  Environment="LOCALE_ARCHIVE=/nix/store/jyhpylkzyh7zqr6p4svl30hh7g9f6jpg-glibc-locales-2.42-67/lib/locale/locale-archive"
+  Environment="PATH=/nix/store/5kcc5rnag7yymmsr6yqs7993xpdqs62w-coreutils-9.11/bin:/nix/store/i6hlg4ss9m53gvh8jqp0zgac67x6mblg-findutils-4.10.0/bin" # very much elided
+  Environment="TZDIR=/nix/store/frj6wj3cw9285waflfmwi434xdmhnk78-tzdata-2026c/share/zoneinfo"
+  X-RestartIfChanged=false
+  ExecStart=/nix/store/1sr8rmx4v0v994lkbzhwc1f0qr1gxxs9-bash-5.3p9/bin/bash -c 'source /nix/store/7xandvrfq513i2w0r6h8wxdxngyv3w59-set-environment; exec /nix/store/6hczq930dym7jicd96lig3wwl0g2yafm-emacs-with-packages-30.2/bin/emacs --fg-daemon'
+  Restart=always
+  SuccessExitStatus=15
+  Type=notify
+
+  [Install]
+  WantedBy=graphical-session.target
+#+end_src
+* What are all those things?
+I glanced at a few other user services and they all start with
+~[Unit]~ but this one has two other sections, ~[Service]~ and
+~[Install]~.
+
+Looks to me like the Service section does the essential work of setup and execution.
+
+I know one of the good reasons for the creation of systemd was a tree
+of dependencies rather than a linear list, so I think it's likely that
+last section is where this service describes its place in that tree.
+
+Digging through a search engine turned up the command ~systemctl
+--user list-dependencies emacs.service~ and indeed it gives me a nifty
+tree of things that start before emacs.
+
+I know I want to configure my thing to start when the network is up
+and ready, and I'd guess there's a ~network.target~ that matches the
+~graphical-session.target~ shown above.
+
+That same result from a search engine mentioned ~systemctl
+list-unit-files --type=target~ as a way to list all the targets; yes
+there's a ~network.target~ that will likely end up in my finished
+output.
+
+Here's a rough sketch I created by removing pieces from the emacs config show above:
+#+begin_src conf
+  [Unit]
+  After=network.target
+  Description=Magic Wormhole mailbox server.
+
+  [Service]
+  ExecStart=bash -c 'source /nix/store/7xandvrfq513i2w0r6h8wxdxngyv3w59-set-environment; exec $SOMETHING'
+
+  [Install]
+  WantedBy=network.target
+
+#+end_src
+It doesn't look right to me for the same value to be in ~After~ and ~WantedBy~ but maybe it's right?
+I've certainly seen more confusing things in computers.
+
+* What if I want to learn everything about systemd?
+I've heard that this is the [[https://freedesktop.org/software/systemd/man/systemd.exec.html][systemd reference]], but it's not loading for me right now.
+If you're already on a Linux system, you can read those same docs with ~man systedm.exec~
+
+If you use emacs, as I do, M-x man systemd.exec looks even better.

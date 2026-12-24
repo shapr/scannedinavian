@@ -1,0 +1,20 @@
+---
+title: The Psychology of Software Teams by Dr. Cat Hicks
+description: BEP 44 - store 1000 bytes on the BitTorrent distributed hash table
+tags: peer to peer, distributed hash table, gossip protocol
+---
+#+AUTHOR: Shae Erisson
+#+DATE: 2026-07-21
+From Dr. Cat Hicks' year old video:
+psychological safety is an environment where there are fewer interpersonal risks for volunteering difficult information
+
+While I would like to go back in time and staple this book to the
+forehead of former team leads and software managers, that would
+clearly violate the principle of compassion for self and others
+described near the end of chapter 5.
+
+My statement above is clearly confirmation bias as described in
+chapter 6.
+
+Most importantly, I have found several ways *I* could improve as a
+coworker.

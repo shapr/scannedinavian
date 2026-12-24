@@ -1,0 +1,7 @@
+---
+title: When properties fail, does it help to see the edges?
+description: BEP 44 - store 1000 bytes on the BitTorrent distributed hash table
+tags: peer to peer, distributed hash table, gossip protocol
+---
+#+AUTHOR: Shae Erisson
+#+DATE: 2026-07-21

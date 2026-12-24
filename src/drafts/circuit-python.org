@@ -1,0 +1,9 @@
+---
+title: How I push a project to a Circuit Python board
+description: Circuit Python, how to
+tags: how to, circuit python
+---
+#+AUTHOR: Shae Erisson
+#+DATE: 2026-08-03
+
+I use ~screen~ to

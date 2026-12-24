@@ -1,0 +1,28 @@
+---
+title: NixOS VPN using Wireguard
+description: My laptop runs KDE, my server is only email, can I use that like a VPN?
+tags: NixOS, wireguard, linux, networking
+---
+#+AUTHOR: Shae Erisson
+#+DATE: 2026-09-21
+* What's going on here?
+I was using tailscale, but then my login sessions timed out, and I
+couldn't get them to work again and I wanted to do it all myself
+anyway!
+
+My mail and web server is a Hetzner virtual private server that runs NixOS.
+
+My laptop also runs NixOS.
+
+Last year I setup a [[https://en.wikipedia.org/wiki/WireGuard][Wireguard]] tunnel from my laptop to our work NixOS server, maybe I can re-use some of that?
+* agenix
+Most of the NixOS users I know want their configuration in a public git repository.
+
+How could you put WireGuard keys in a git repo in such a way that no one else can read them?
+
+You encrypt them! For example, [[https://github.com/ryantm/agenix#agenix---age-encrypted-secrets-for-nixos][agenix]] uses the public ssh key of the server.
+
+That works because a brand new Linux server starts up its ssh server and generates an entirely new key pair.
+
+You can use ssh-keyscan to get the server's public key.
+Because public and private keys can each be used to decrypt something encrypted by the other, the server can decrypt what you sent it.

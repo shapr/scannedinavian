@@ -1,0 +1,13 @@
+---
+title: NixOS for Continuous Integration
+description: Magic Wormhole CI on a separate server
+tags: magic wormhole, continuous integration, nixos
+---
+#+AUTHOR: Shae Erisson
+#+DATE: 2026-08-26
+* Magic Wormhole
+I get paid to work on an [[https://github.com/magic-wormhole/magic-wormhole/][open source project]]!
+
+We use GitHub builders, but they're painfully slow.
+
+We have a NixOS server hosted by Hetzner, can we use that?
